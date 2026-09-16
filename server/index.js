@@ -135,11 +135,12 @@ app.patch('/api/submissions/:id/evaluate', requireDatabase, requireAuth, allow('
 app.use((error, _req, res, _next) => { console.error(error); if (error?.code === 11000) return fail(res, 409, 'This record already exists'); return fail(res, 500, process.env.NODE_ENV === 'production' ? 'Something went wrong' : (error.message || 'Something went wrong')); });
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) console.warn('JWT_SECRET must be set to a strong value before authentication can be used.');
 if (process.env.MONGODB_URI) {
-  .then(() => {
-    console.log('MongoDB connected');
-  })
-  .catch(error => {
-    console.error(' MongoDB connection error:', error);
-  });
+  mongoose.connect(process.env.MONGODB_URI)
+    .then(() => {
+      console.log('MongoDB connected');
+    })
+    .catch(error => {
+      console.error('MongoDB connection error:', error);
+    });
 }
 app.listen(port, () => console.log(`Campus Hub API is running at http://localhost:${port}`));
