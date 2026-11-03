@@ -1,4 +1,5 @@
 {
+  "start": "node server/index.js",
   "name": "campus-hub",
   "private": true,
   "type": "module",
