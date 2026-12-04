@@ -7,22 +7,31 @@ const demos = [
   {
     _id: 'demo-ui',
     title: 'UI Design Fundamentals',
-    description: 'Test practical interface design, layout systems, and accessible coding.',
+    description: 'Layout systems, semantic HTML, and accessible CSS practice.',
     durationMinutes: 20,
     questionCount: 3,
     status: 'published',
+    availableUntil: new Date(Date.now() + 2 * 86400000).toISOString(),
     demo: true,
   },
   {
     _id: 'demo-js',
     title: 'JavaScript Essentials',
-    description: 'Core JavaScript functions, array transforms, and browser concepts.',
+    description: 'Core JavaScript functions, array transforms, and DOM basics.',
     durationMinutes: 15,
     questionCount: 2,
     status: 'published',
+    availableUntil: new Date(Date.now() + 5 * 86400000).toISOString(),
     demo: true,
   },
 ];
+
+const formatDeadline = (value) => {
+  if (!value) return 'No deadline';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return 'No deadline';
+  return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+};
 
 const demoUpdates = [
   {
@@ -250,119 +259,119 @@ function Founder({ close }) {
 }
 
 function Landing({ go, founder }) {
+  const [previewRole, setPreviewRole] = useState('student');
+
+  const studentRows = [
+    { name: 'Data Structures Lab 2', detail: '4 questions · 60 min', col3: 'Fri, 6:00 PM' },
+    { name: 'DBMS Normalization Quiz', detail: '10 questions · 25 min', col3: 'Mon, 11:59 PM' },
+    { name: 'Operating Systems Mid-Term', detail: '15 questions · 45 min', col3: 'Wed, 2:00 PM' },
+  ];
+
+  const facultyRows = [
+    { name: 'Data Structures Lab 2', detail: '18 / 24 submitted', col3: 'Needs review' },
+    { name: 'DBMS Normalization Quiz', detail: '24 / 24 auto-scored', col3: 'Graded' },
+    { name: 'Compiler Design Practical', detail: 'Draft · 3 questions', col3: 'Unpublished' },
+  ];
+
+  const rows = previewRole === 'student' ? studentRows : facultyRows;
+
   return (
     <main className="landing">
-      <header className="nav">
-        <Logo showIcon={false} />
-        <div className="nav-actions">
-          <button className="nav-link" onClick={founder}>
-            About
-          </button>
-          <button className="primary small" onClick={go}>
-            Sign in
-          </button>
-        </div>
-      </header>
+      <div className="nav-wrap">
+        <header className="nav">
+          <Logo showIcon={false} />
+          <div className="nav-actions">
+            <button className="nav-link" onClick={founder}>
+              About
+            </button>
+            <button className="primary small" onClick={go}>
+              Sign in
+            </button>
+          </div>
+        </header>
+      </div>
 
       <section className="hero">
         <div className="hero-copy">
           <h1>
-            Assessment work, <span>organised</span> for campus.
+            Coursework tests, coding labs, and <span>grading</span> in one place.
           </h1>
           <p className="hero-lead">
-            Faculty create MCQ, coding, and written assessments and review submissions. Students take timed tests with a live compiler sandbox and receive results in one workspace.
+            Take timed quizzes and programming assignments from your browser, run your code against test inputs, and check faculty feedback without switching tools.
           </p>
           <div className="hero-cta-row">
             <button className="primary" onClick={go}>
-              Get started →
+              Sign in to CampusHub →
             </button>
-          </div>
-          <div className="hero-trust">
-            <div>
-              <strong>4 Languages</strong>
-              <span>JS, Python, Java & C++</span>
-            </div>
-            <div>
-              <strong>Auto-Scored</strong>
-              <span>Instant MCQ & Test Cases</span>
-            </div>
-            <div>
-              <strong>Timed & Saved</strong>
-              <span>Auto-saved student progress</span>
-            </div>
           </div>
         </div>
 
-        <div className="hero-visual" aria-label="CampusHub live coding assessment preview">
-          <div className="visual-top">
-            <Logo showIcon={true} />
-          </div>
-
-          <div className="visual-card">
-            <div className="visual-card-head">
-              <span>Coding Assessment · Main.java</span>
-              <b>2 / 2 Passed</b>
-            </div>
-            <h3>First Non-Repeating Character</h3>
-            <div className="visual-code">
-              <div>
-                <span className="kw">public class</span> Main {'{'}
-              </div>
-              <div>
-                {'  '}
-                <span className="kw">public static void</span> main(String[] args) {'{'}
-              </div>
-              <div>
-                {'    '}System.out.println(<span className="str">&quot;Hello, Campus Hub!&quot;</span>);
-              </div>
-              <div>{'  }'}</div>
-              <div>{'}'}</div>
-            </div>
-            <div className="visual-tests">
-              <div className="visual-test-chip">
-                Test Case 1 <span>Passed</span>
-              </div>
-              <div className="visual-test-chip">
-                Test Case 2 <span>Passed</span>
-              </div>
+        <div className="hero-panel">
+          <div className="hero-panel-head">
+            <strong>{previewRole === 'student' ? 'Upcoming Tests & Deadlines' : 'Class Assessment Queue'}</strong>
+            <div className="hero-panel-tabs">
+              <button
+                type="button"
+                className={previewRole === 'student' ? 'active' : ''}
+                onClick={() => setPreviewRole('student')}
+              >
+                Student
+              </button>
+              <button
+                type="button"
+                className={previewRole === 'faculty' ? 'active' : ''}
+                onClick={() => setPreviewRole('faculty')}
+              >
+                Faculty
+              </button>
             </div>
           </div>
 
-          <div className="visual-bottom-stats">
-            <div className="visual-mini">
-              <strong>MCQ</strong>
-              <small>Instant grading</small>
-            </div>
-            <div className="visual-mini">
-              <strong>Compiler</strong>
-              <small>Real stdout check</small>
-            </div>
-            <div className="visual-mini">
-              <strong>Faculty</strong>
-              <small>Direct review</small>
-            </div>
+          <table className="hero-table">
+            <thead>
+              <tr>
+                <th>Assessment</th>
+                <th>{previewRole === 'student' ? 'Deadline' : 'Status'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.name}>
+                  <td>
+                    <strong>{r.name}</strong>
+                    <small>{r.detail}</small>
+                  </td>
+                  <td>{r.col3}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <div className="hero-panel-foot">
+            <span>Supports MCQ, short answer &amp; stdin/stdout code</span>
+            <button type="button" onClick={go} style={{ color: 'var(--blue-600)', fontWeight: 700 }}>
+              Open portal →
+            </button>
           </div>
         </div>
       </section>
 
       <section className="features">
-        {[
-          ['01', 'Learn', 'Keep assessment activity and academic progress in one workspace.'],
-          ['02', 'Assess', 'Run timed MCQ, live compiler coding, and written assessments.'],
-          ['03', 'Manage', 'Create assessments, review test outputs, and record marks.'],
-          ['04', 'Connect', 'Follow faculty announcements, events, competitions, and job drives.'],
-        ].map((x) => (
-          <article key={x[0]}>
-            <b>{x[0]}</b>
-            <div>
-              <h3>{x[1]}</h3>
-              <p>{x[2]}</p>
-            </div>
-          </article>
-        ))}
+        <article>
+          <h3>Auto-saved attempts</h3>
+          <p>Answers and code save as you move between questions, with a live countdown while the test is open.</p>
+        </article>
+        <article>
+          <h3>Stdin / stdout code runner</h3>
+          <p>Write and test code in JavaScript, Python, Java, or C++ against faculty test cases or custom input.</p>
+        </article>
+        <article>
+          <h3>Faculty review &amp; updates</h3>
+          <p>MCQs score on submission; faculty grade written or coding answers and post exam and hiring notices.</p>
+        </article>
       </section>
 
-      <footer>© 2026 CampusHub · Academic Assessment Platform</footer>
+      <footer>© 2026 CampusHub</footer>
     </main>
   );
 }
@@ -397,13 +406,8 @@ function Auth({ back, logged }) {
       <aside>
         <Logo subtitle="Academic Services" />
         <div>
-          <small className="auth-tag">CAMPUS HUB</small>
-          <h1>
-            Every assessment.
-            <br />
-            One trusted space.
-          </h1>
-          <p>Secure student attempts, live multi-language code execution, and automatic MCQ scoring.</p>
+          <h1>CampusHub Portal</h1>
+          <p>Sign in with your college email to take assigned tests, check upcoming deadlines, or review student submissions.</p>
         </div>
       </aside>
       <section>
@@ -494,7 +498,7 @@ function Card({ x, faculty, start, publish, onEdit }) {
         {x.status === 'draft' ? <span className="status-badge draft">Draft</span> : null}
       </div>
       <h3>{x.title}</h3>
-      <p className="assessment-desc">{x.description || 'Timed academic assessment on CampusHub.'}</p>
+      <p className="assessment-desc">{x.description || 'No description added.'}</p>
       <div className="assessment-footer">
         <div className="assessment-meta">
           <span>{x.durationMinutes} min</span>
@@ -502,6 +506,12 @@ function Card({ x, faculty, start, publish, onEdit }) {
           <span>
             {count} {count === 1 ? 'question' : 'questions'}
           </span>
+          {x.availableUntil ? (
+            <>
+              <span>·</span>
+              <span>Due {formatDeadline(x.availableUntil)}</span>
+            </>
+          ) : null}
         </div>
         {faculty ? (
           <div className="card-actions">
@@ -517,13 +527,13 @@ function Card({ x, faculty, start, publish, onEdit }) {
             )}
             {x.status !== 'draft' && (
               <span className="assessment-meta" style={{ color: 'var(--blue-600)' }}>
-                Active for students
+                Open for students
               </span>
             )}
           </div>
         ) : (
           <button className="btn-navy" onClick={() => start(x)}>
-            Start assessment →
+            Start test →
           </button>
         )}
       </div>
@@ -533,54 +543,156 @@ function Card({ x, faculty, start, publish, onEdit }) {
 
 function Overview({ items, faculty, tab, start, publish, onEdit, showHero = true }) {
   const publishedCount = items.filter((x) => x.status === 'published').length;
+  const draftCount = items.length - publishedCount;
+  const totalQuestions = items.reduce((sum, x) => sum + (x.questionCount ?? x.questions?.length ?? 0), 0);
+
+  const upcomingDeadlines = items
+    .filter((x) => x.availableUntil && new Date(x.availableUntil).getTime() > Date.now())
+    .sort((a, b) => new Date(a.availableUntil) - new Date(b.availableUntil));
+  const nextItem = upcomingDeadlines[0];
+
+  if (!showHero) {
+    return (
+      <section className="content">
+        <div className="title" style={{ marginTop: 0 }}>
+          <h2>{faculty ? 'All your assessments' : 'All available tests'}</h2>
+        </div>
+        {items.length ? (
+          <div className="assessment-grid">
+            {items.map((x) => (
+              <Card key={x._id} x={x} faculty={faculty} start={start} publish={publish} onEdit={onEdit} />
+            ))}
+          </div>
+        ) : (
+          <p className="empty">No assessments posted yet.</p>
+        )}
+      </section>
+    );
+  }
+
   return (
     <section className="content">
-      {showHero && (
-        <div className="intro">
-          <div className="intro-copy">
-            <small>{faculty ? 'ASSESSMENT COMMAND CENTER' : 'READY WHEN YOU ARE'}</small>
-            <h1>{faculty ? 'Create better assessments.' : 'Show what you know.'}</h1>
-            <p>
-              {faculty
-                ? 'Build MCQ, coding, and short-answer assessments with clear controls and automated test verification.'
-                : 'Your active assessments are below. Progress and compiler results are automatically saved.'}
-            </p>
-            <button className="outline" onClick={() => tab(faculty ? 'create' : 'assessments')}>
-              {faculty ? 'Create assessment →' : 'View assessments →'}
-            </button>
-          </div>
-
-          <div className="intro-metrics">
-            <div className="metric-ring-card">
-              <div className="metric-ring">{items.length}</div>
-              <span>{faculty ? 'Created' : 'Available'}</span>
-            </div>
-            <div className="metric-ring-card">
-              <div className="metric-ring green">{faculty ? publishedCount : '100%'}</div>
-              <span>{faculty ? 'Live Tests' : 'Timed & Saved'}</span>
-            </div>
-            <div className="metric-ring-card">
-              <div className="metric-ring amber">{faculty ? '4' : 'Auto'}</div>
-              <span>{faculty ? 'Languages' : 'MCQ Scoring'}</span>
-            </div>
-          </div>
+      <div className="overview-banner">
+        <div>
+          <h1>{faculty ? 'Your class assessments.' : 'Your pending tests for this week.'}</h1>
+          <p>
+            {faculty
+              ? 'Draft new tests, set deadlines, and review student submissions.'
+              : 'Pick a test from the table below to begin. Your answers save as you go.'}
+          </p>
         </div>
-      )}
-
-      <div className="title">
-        <h2>{faculty ? 'Your assessments' : 'Available assessments'}</h2>
-        {showHero && <button onClick={() => tab('assessments')}>View all →</button>}
+        <button className="primary" onClick={() => tab(faculty ? 'create' : 'assessments')}>
+          {faculty ? '+ New assessment' : 'Card view →'}
+        </button>
       </div>
 
-      {items.length ? (
-        <div className="assessment-grid">
-          {items.map((x) => (
-            <Card key={x._id} x={x} faculty={faculty} start={start} publish={publish} onEdit={onEdit} />
-          ))}
+      <div className="results-kpis">
+        <div className="kpi-card">
+          <small>{faculty ? 'Total Assessments' : 'Pending Tests'}</small>
+          <strong>{items.length}</strong>
+          <span>{faculty ? 'Created in your portal' : 'Available to attempt right now'}</span>
         </div>
-      ) : (
-        <p className="empty">No assessments found yet.</p>
-      )}
+        <div className="kpi-card">
+          <small>{faculty ? 'Published' : 'Next Deadline'}</small>
+          <strong style={!faculty && nextItem ? { fontSize: '1.35rem' } : undefined}>
+            {faculty ? publishedCount : nextItem ? formatDeadline(nextItem.availableUntil) : 'None set'}
+          </strong>
+          <span>
+            {faculty
+              ? 'Visible to students'
+              : nextItem
+              ? nextItem.title
+              : 'No upcoming close date on active tests'}
+          </span>
+        </div>
+        <div className="kpi-card">
+          <small>{faculty ? 'Drafts' : 'Total Questions'}</small>
+          <strong>{faculty ? draftCount : totalQuestions}</strong>
+          <span>{faculty ? 'Saved and editable before publishing' : `Across ${items.length} active tests`}</span>
+        </div>
+      </div>
+
+      <div className="results-table-wrap">
+        <div className="results-header">
+          <h3>{faculty ? 'Class Assessments & Deadlines' : 'Pending Tests & Deadlines'}</h3>
+          <button
+            type="button"
+            onClick={() => tab('assessments')}
+            style={{ color: 'var(--blue-600)', fontSize: '0.84rem', fontWeight: 700 }}
+          >
+            View all →
+          </button>
+        </div>
+
+        {items.length ? (
+          <table className="results-table">
+            <thead>
+              <tr>
+                <th>Assessment</th>
+                <th>Questions</th>
+                <th>Time Limit</th>
+                <th>Deadline</th>
+                <th style={{ textAlign: 'right' }}>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((x) => {
+                const count = x.questionCount ?? x.questions?.length ?? 0;
+                const deadlineText = formatDeadline(x.availableUntil);
+                const isSoon =
+                  x.availableUntil &&
+                  new Date(x.availableUntil).getTime() - Date.now() < 3 * 86400000 &&
+                  new Date(x.availableUntil).getTime() > Date.now();
+                return (
+                  <tr key={x._id}>
+                    <td>
+                      <strong>{x.title}</strong>
+                      {x.description ? <span className="feedback-note">{x.description}</span> : null}
+                    </td>
+                    <td>
+                      {count} {count === 1 ? 'question' : 'questions'}
+                    </td>
+                    <td>{x.durationMinutes} min</td>
+                    <td>
+                      <span className={`deadline-text ${isSoon ? 'soon' : !x.availableUntil ? 'none' : ''}`}>
+                        {deadlineText}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="table-actions">
+                        {faculty ? (
+                          x.status === 'draft' ? (
+                            <>
+                              <button type="button" className="btn-ghost small" onClick={() => onEdit(x)}>
+                                Edit
+                              </button>
+                              <button type="button" className="btn-navy btn-table" onClick={() => publish(x._id)}>
+                                Publish
+                              </button>
+                            </>
+                          ) : (
+                            <button type="button" className="btn-ghost small" onClick={() => tab('evaluate')}>
+                              Review submissions
+                            </button>
+                          )
+                        ) : (
+                          <button type="button" className="btn-navy btn-table" onClick={() => start(x)}>
+                            Start →
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        ) : (
+          <p className="empty" style={{ border: 0 }}>
+            {faculty ? 'No assessments yet. Create your first one above.' : 'No pending tests assigned right now.'}
+          </p>
+        )}
+      </div>
     </section>
   );
 }
@@ -607,12 +719,21 @@ function Create({ session, done, editing = null, cancelEdit }) {
     points: 1,
   });
 
+  const toLocalInput = (iso) => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
   const hydrate = (item) => {
-    if (!item) return { title: '', description: '', durationMinutes: 30, questions: [blank()] };
+    if (!item) return { title: '', description: '', durationMinutes: 30, availableUntil: '', questions: [blank()] };
     return {
       title: item.title || '',
       description: item.description || '',
       durationMinutes: item.durationMinutes || 30,
+      availableUntil: toLocalInput(item.availableUntil),
       questions: (item.questions?.length ? item.questions : [blank()]).map((q) => ({
         type: q.type || 'mcq',
         prompt: q.prompt || '',
@@ -681,6 +802,7 @@ function Create({ session, done, editing = null, cancelEdit }) {
     try {
       const payload = {
         ...f,
+        availableUntil: f.availableUntil ? new Date(f.availableUntil).toISOString() : undefined,
         status,
         questions: f.questions.map((q) => ({
           ...q,
@@ -762,6 +884,14 @@ function Create({ session, done, editing = null, cancelEdit }) {
               />
             </label>
           </div>
+          <label>
+            Deadline (optional)
+            <input
+              type="datetime-local"
+              value={f.availableUntil}
+              onChange={(e) => setF({ ...f, availableUntil: e.target.value })}
+            />
+          </label>
           <label>
             Description
             <textarea

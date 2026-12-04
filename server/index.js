@@ -203,6 +203,7 @@ app.put('/api/assessments/:id', requireDatabase, requireAuth, allow('faculty'), 
     existing.title = req.body.title;
     existing.description = req.body.description;
     existing.durationMinutes = req.body.durationMinutes;
+    existing.availableUntil = req.body.availableUntil ? new Date(req.body.availableUntil) : undefined;
     existing.questions = req.body.questions;
     existing.status = req.body.status;
     await existing.save();
